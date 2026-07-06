@@ -1,3 +1,10 @@
+<?php
+    session_start();
+    require_once "functions.php";
+    $users = readUsers();
+?>
+
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,25 +14,30 @@
     <title>Список пользователей</title>
 </head>
 <body>
-    <h1>Пользователи</h1>
-    
-    <nav>
-        <a href ="index.php">Главная</a>
 
-        <a href = "showUsers.php">Добавить пользователей</a>
-    </nav>
 
-    <hr>
+<div class="container">
+        <h1>Регистрация пользователей</h1>
 
+
+        <nav class="menu">
+            <a href="index.php">Главная</a>
+
+            <?php if (isAuth()): ?>
+                <a href="addUser.php">Регистрация</a>
+                <a href="cabinet.php">Вход</a>
+                <a href="showUsers.php">Пользователи</a>
+            <?php else: ?>
+                <a href="addUser.php">Регистрация</a>
+                <a href="login.php">Вход</a>
+                <a href="showUsers.php">Пользователи</a>
+            <?php endif; ?>
+            
+        </nav>
+</div>
+
+<div class="card">
     <?php
-        $fileName= "users.txt";
-        if (!file_exists(($fileName)))
-        {
-            echo "<p>Файл не найден</p>";
-        }
-        else
-        {
-            $users = file($fileName, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 
             if (count($users) === 0)
             {
@@ -45,22 +57,27 @@
 
                     foreach ($users as $user)
                     {
-                        $parts = explode(":", $user);
+                        $login = htmlspecialchars($user["login"]);
+                        $password = htmlspecialchars($user["password"]);
+                        $email = htmlspecialchars($user["email"]);
+                        $name = htmlspecialchars($user["name"]);
+                        $age = htmlspecialchars($user["age"]);
+                        $city = htmlspecialchars($user["city"]);
+
 
                         echo "<tr>";
-                            echo "<td>$parts[0]</td>";
-                            echo "<td>$parts[1]</td>";
-                            echo "<td>$parts[2]</td>";
-                            echo "<td>$parts[3]</td>";
-                            echo "<td>$parts[4]</td>";
-                            echo "<td>$parts[5]</td>";                            
+                            echo "<td>$login</td>";
+                            echo "<td>$password</td>";
+                            echo "<td>$email[2]</td>";
+                            echo "<td>$name</td>";
+                            echo "<td>$age</td>";
+                            echo "<td>$city</td>";                            
                         echo "</tr>";                   
                     }       
 
                 echo "</table>";
             }
-        }
-
     ?>
+</div>
 </body>
 </html>

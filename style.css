@@ -2,3 +2,26 @@ body{
     color: white;
     background-color: darkcyan;
 }
+
+.logout-button {
+    background-color: red;
+}
+
+
+.logout-button:hover {
+    background-color: rgb(red, green, blue);
+}
+
+.card a {
+    color: blue;
+}
+
+.menu a:last-child{
+
+    background-color: #6c6c6c;
+
+}
+
+.menu a:last-child:hover{
+    background-color: #565e64;
+}

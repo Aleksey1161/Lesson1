@@ -1,3 +1,26 @@
+<?php
+        require_once "functions.php";
+
+        $user = null;
+        $message = "";
+
+        if(isset($_GET["login"]))
+        {
+            $login = trim($_GET["login"]);
+            $user = findUserByLogin($login);
+            
+            if ($user === null)
+            {
+                $message ="Логин пользователя не найден";
+            }
+        }
+        else
+        {
+            $message = "Логин пользователя не передан";            
+        }
+?>
+
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,114 +30,33 @@
     <title>Profile</title>
 </head>
 <body>
-        <div>
-        <?php
-        $fileName= "users.txt";
-        if (!file_exists(($fileName)))
-        {
-            echo "<p>Файл не найден</p>";
-        }
-        else
-        {
-            $users = file($fileName, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    <div class="container">
 
-            if (count($users) === 0)
-            {
-                echo "<p>Пользователей пока нет</p>";
-            }
-            else
-            {
-                echo "<table border='1'>";
-                    echo "<tr>";
-                        echo "<th>Логин</th>";
-                        echo "<th>Пароль</th>";
-                        echo "<th>Email</th>";
-                        echo "<th>Name</th>";
-                        echo "<th>City</th>";
-                        echo "<th>Age</th>";
-                    echo "</tr>";
+        <h1>Вход пользователя</h1>
 
-                    foreach ($users as $user)
-                    {
-                        $parts = explode(":", $user);
+        <nav class="menu">
+            <a href="index.php">Главная</a>
+            <a href="addUser.php">Регистрация</a>
+            <a href="login.php">Вход</a>
+            <a href="showUsers.php">Пользователи</a>
+        </nav>
 
-                        echo "<tr>";
-                            echo "<td>$parts[0]</td>";
-                            echo "<td class='hash'>$parts[1]</td>";
-                            echo "<td>$parts[2]</td>";
-                            echo "<td>$parts[3]</td>";
-                            echo "<td>$parts[4]</td>";
-                            echo "<td>$parts[5]</td>";                            
-                        echo "</tr>";                   
-                    }       
+        <div class="card">
+            <?php if ($user !== null): ?>
+                <h2>
+                    <?php echo htmlspecialchars($user["name"]);?>
+                </h2>
 
-                echo "</table>";
-            }
-        }
+                <p><strong>Логин</strong><?php echo htmlspecialchars($user["login"]) ?></p>
+                <p><strong>Имя</strong><?php echo htmlspecialchars($user["name"]) ?></p>
+                <p><strong>Email</strong><?php echo htmlspecialchars($user["email"]) ?></p>
+                <p><strong>Возраст</strong><?php echo htmlspecialchars($user["age"]) ?></p>
+                <p><strong>Город</strong><?php echo htmlspecialchars($user["city"]) ?></p>
 
-
-    function checkUser($login, $password)
-    {
-        $fileName = "users.txt";
-
-        if(!file_exists($fileName))
-        {
-            return false;
-        }
-
-        $users = file($fileName, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-
-        foreach($users as $user)
-        {
-            $parts = explode(":", $user);
-
-            if(count($parts) <6)
-            {
-                continue;
-            }
-
-            $storedLogin = $parts[0];
-            $storedPasswordHash = $parts[1];
-
-            if($storedLogin === $login && password_verify($password, $storedPasswordHash))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-    $message = "";
-    $password = "";
-
-    $login ="";
-    $password="";
-
-    if ($_SERVER["REQUEST_METHOD"] === "POST")
-    {
-        $login = trim($_POST["login"]);
-        $password = trim($_POST["password"]);
-
-        if ($login === "" || $password = "")
-        {
-            $message ="Введите логин и пароль";
-            $messageClass = "error";
-        }
-        elseif (checkUser($login, $password))
-        {
-            $message ="Добро пожаловать";
-            $messageClass = "success";
-        }
-        else
-        {
-            $message ="Логин и пароль";
-            $messageClass = "error";
-        }
-    }
-
-
-    ?>
+            <?php else: ?>
+                <p class="error"><?php $message ?></p>
+            <?php endif; ?>
+        </div>
     </div>
-
-
 </body>
 </html>

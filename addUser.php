@@ -1,4 +1,8 @@
 <?php
+
+    session_start();
+    require_once "functions.php";
+
     function loginExists($login)
     {
         $fileName = "users.txt";
@@ -22,12 +26,6 @@
         return false;
     }
 
-    function addUser($user)
-    {
-        $fileName = "users.txt";
-        $line = $user["login"]. ":" . $user["password"] . ":" . $user["email"] .  ":" . $user["name"] .  ":" . $user["age"] .  ":" . $user["city"] .  PHP_EOL;
-        file_put_contents($fileName, $line, FILE_APPEND);
-    }
 
     $message = "";
 
@@ -61,6 +59,7 @@
                 "age" => $age,
                 "city" => $city
             ];
+            
             addUser($user);
             $message = "Пользователь успешно добавлен";
             $messageClass = "success";
@@ -80,10 +79,25 @@
 <body>
     <h1>Добавление пользователя</h1>
     
-    <nav>
-        <a href ="index.php">Главная</a>
-        <a href = "showUsers.php">Показать всех пользователей</a>
-    </nav>
+<div class="container">
+        <h1>Регистрация пользователей</h1>
+
+
+        <nav class="menu">
+            <a href="index.php">Главная</a>
+
+            <?php if (isAuth()): ?>
+                <a href="addUser.php">Регистрация</a>
+                <a href="cabinet.php">Вход</a>
+                <a href="showUsers.php">Пользователи</a>
+            <?php else: ?>
+                <a href="addUser.php">Регистрация</a>
+                <a href="login.php">Вход</a>
+                <a href="showUsers.php">Пользователи</a>
+            <?php endif; ?>
+            
+        </nav>
+</div>
 
     <hr>
 

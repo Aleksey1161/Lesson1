@@ -1,40 +1,30 @@
 <?php
-    function checkUser($login, $password)
-    {
-        $fileName = "users.txt";
 
-        if(!file_exists($fileName))
-        {
-            return false;
-        }
+session_start();
 
-        $users = file($fileName, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-
-        foreach($users as $user)
-        {
-            $parts = explode(":", $user);
-
-            if(count($parts) <6)
-            {
-                continue;
-            }
-
-            $storedLogin = $parts[0];
-            $storedPasswordHash = $parts[1];
-
-            if($storedLogin === $login && password_verify($password, $storedPasswordHash))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
+require_once "functions.php";
 
 $message = "";
 $messageClass = "";
 
 $login = "";
 $password = "";
+
+if (isAuth())
+{
+    $user = getCurrentUser();
+
+    if ($user != null)
+    {
+        $message = "Вы уже авторизованы" . $user["name"];
+    }
+    else
+    {
+        $messageClass = "Вы уже автовиризированы";
+    }
+
+    $messageClass= "success";
+}
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $login = trim($_POST["login"]);
@@ -44,9 +34,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Введите логин и пароль";
         $messageClass = "error";
     } elseif (checkUser($login, $password)) {
-        $message = "Добро пожаловать, $login";
-        $messageClass = "success";
-    } else {
+
+        $_SESSION["login"] = $login;
+
+        setcookie("last_login",$login,time() + 86400);
+
+        header("Location: cabinet.php");
+        exit;
+    } 
+    else 
+    {
         $message = "Логин или пароль неверны";
         $messageClass = "error";
     }
@@ -67,9 +64,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <nav class="menu">
         <a href="index.php">Главная</a>
-        <a href="addUser.php">Регистрация</a>
-        <a href="login.php">Вход</a>
-        <a href="showUsers.php">Пользователи</a>
+        <?php if (isAuth()): ?>
+            <a href="addUser.php">Регистрация</a>
+            <a href="cabinet.php">Вход</a>
+            <a href="showUsers.php">Пользователи</a>
+        <?php else: ?>
+            <a href="addUser.php">Регистрация</a>
+            <a href="login.php">Вход</a>
+            <a href="showUsers.php">Пользователи</a>
+        <?php endif; ?>
     </nav>
 
     <div class="card">
@@ -81,7 +84,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             }
         ?>
 
-        <form action="login.php" method="post">
+        <?php if (!isAuth()): ?>
+            <form action="login.php" method="post">
             <div class="form-group">
                 <label>Login</label>
                 <input type="text" name="login" value="<?php echo $login; ?>">
@@ -91,6 +95,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <input type="password" name="password" value="<?php echo $password; ?>">
             </div>
             <button type="submit">Войти</button>
+        </form>
+    <?php else: ?>
+        <p>
+            <a href="cabinet.php">Перейти в личный кабинет</a>
+        </p>
+    <?php endif; ?>
+    
+        
+        <br>
+
+        <form action="logout.php" method="post">
+            <button type ="submit" class="logout-button">Выход</button>
         </form>
     </div>
 </div>
